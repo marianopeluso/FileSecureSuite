@@ -24,6 +24,15 @@ File Secure Suite exists to protect privacy — for private conversations, sensi
 - Non-blocking weak-password warnings, one-shot password fields that clear themselves after use, and a self-clearing clipboard (15 seconds) after copying decrypted text
 - Cross-platform: Windows, Linux, macOS
 
+## Mobile Companion (Android)
+
+[**FSS Mobile**](https://github.com/marianopeluso/FSS-Mobile) is the Android companion to File Secure Suite. It keeps one RSA-4096 key pair on the phone and encrypts short texts, with an optional attachment, to paste into any chat or e-mail app. It uses the same FSS2 format, so the two work together in both directions:
+
+- texts and `.rsa` files encrypted on the phone open here (*Text* panel or *File → Decrypt*), and vice versa;
+- public and private keys move between the two as standard `.pem` files, and the phone can scan the public-key QR code shown by this app.
+
+FSS Mobile is currently a preliminary (0.x) release: see [its repository](https://github.com/marianopeluso/FSS-Mobile) for downloads and details.
+
 ## Download (Windows)
 
 The easiest way to try File Secure Suite on Windows 10 or 11 (64-bit) is the ready-to-run, single-file executable: no Python and no installation needed.
@@ -81,7 +90,7 @@ See [`requirements.txt`](requirements.txt).
 
 ## Platform & Portability
 
-File Secure Suite runs on **Windows, Linux, and macOS** desktops with Python 3.9+ and a graphical environment — PySide6 is a desktop GUI framework, so it does not run on phones, tablets, or headless/embedded devices. It is distributed as Python source, plus a single-file **Windows executable** (see [Download](#download-windows)) that needs no Python installed. There is no installer: for Linux and macOS, run it from source.
+File Secure Suite runs on **Windows, Linux, and macOS** desktops with Python 3.9+ and a graphical environment — PySide6 is a desktop GUI framework, so this app does not run on phones, tablets, or headless/embedded devices; for Android, see [FSS Mobile](#mobile-companion-android). It is distributed as Python source, plus a single-file **Windows executable** (see [Download](#download-windows)) that needs no Python installed. There is no installer: for Linux and macOS, run it from source.
 
 It needs no installation (beyond the dependencies above when running from source, or nothing at all with the Windows executable) and keeps no system-wide state: you can run it from **any folder, including a USB flash drive**, and carry it between computers. Each copy creates its own `keys`, `texts`, `files`, `backup`, and `logs` folders right beside the application files — beside the `.exe` when you use the executable (see [`DOCUMENTATION.md`](DOCUMENTATION.md#14-files-folders-and-local-data)) — so if several people each run their own copy, on their own PC or from their own USB drive, their keys, encrypted files, saved text, and audit logs stay completely separate. There is no shared server, account, or central database of any kind.
 
