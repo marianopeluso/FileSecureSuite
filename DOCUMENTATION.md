@@ -267,7 +267,7 @@ Install version 3 in a new folder and keep version 2 until you have finished.
 
 1. Create a new key pair in version 3.
 2. Send the new public key to your contacts and ask for theirs.
-3. Keep your old `.pem` keys and their passwords in a safe place.
+3. Keep your old RSA keys (`.pem` files) and their passwords in a safe place. Version 3 uses them only to open old content. New keys have the extensions `.fss3key` and `.fss3pub`.
 4. If you want to protect an old file with FSS3, decrypt it and encrypt it again. There is no automatic conversion.
 
 **Version 2 cannot open FSS3 content.** Your correspondents need version 3 to read what you send.
