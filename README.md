@@ -123,12 +123,9 @@ Details are in [Moving from version 2](DOCUMENTATION.md#11-moving-from-version-2
 
 ## Android app
 
-[FSS Mobile](https://github.com/marianopeluso/FSS-Mobile) 0.5.3 is the Android companion of **version 2** and uses the FSS2 format.
+[FSS3 Mobile](https://github.com/marianopeluso/FSS-Mobile) is the Android companion of version 3. It encrypts messages and files up to 25 MB with a password, and what you encrypt on the phone opens on the desktop and the other way round. Content encrypted with keys opens only on the desktop.
 
-- Version 3 opens the texts and files encrypted with FSS Mobile, if you have the RSA private key.
-- FSS Mobile cannot open FSS3 content or use the new keys. To encrypt something for an FSS Mobile user you still need version 2.0.1.
-
-A separate Android app for the FSS3 format, FSS3 Mobile, is in preparation.
+The older app, [FSS Mobile 0.5.3](https://github.com/marianopeluso/FSS-Mobile/releases/tag/v0.5.3), works with version 2 and uses RSA keys. Version 3 opens the texts and files encrypted with it, if you have the RSA private key. It cannot open FSS3 content.
 
 ## Where your data is stored
 
