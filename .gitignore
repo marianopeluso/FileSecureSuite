@@ -1,47 +1,48 @@
-# --- File Secure Suite runtime data — NEVER commit these ---
-# The app creates these folders beside the application files. They can
-# contain private keys, decrypted plaintext, chat transcripts, and audit
-# metadata. Do not remove these lines.
+# --- File Secure Suite user data. NEVER commit these ---
+# The program creates these folders next to its files. They can contain
+# private keys, contacts, decrypted files and the audit log.
 /keys/
+/contacts/
+/encrypted/
+/decrypted/
 /backup/
+/logs/
+*.fss3
+*.fss3.b64
+*.fss3key
+*.fss3pub
+encryption_audit.log
+
+# Folders and files of version 2
 /texts/
 /files/
+/output/
 /chat/
-/logs/
 *.pem
 *.rsa
 *.rsa.b64
 *.aes
 *.aes.b64
-encryption_audit.log
 
 # --- Python ---
 __pycache__/
 *.py[cod]
-*$py.class
-*.egg-info/
-.eggs/
-
-# --- Virtual environments ---
 .venv/
 venv/
 env/
 *_venv/
-ENV/
 
-# --- PyInstaller build output ---
+# --- PyInstaller ---
 build/
 dist/
 *.spec
-# Executables and their checksums go on the GitHub Releases page only, never in the repository
+
+# Executables and checksums belong to the Releases page only
 *.exe
 *.zip
 *.sha256
 *.sha256.asc
 
-# --- OS / editor cruft ---
+# --- System files ---
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/
-*.swp
