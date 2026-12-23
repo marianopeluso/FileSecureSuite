@@ -50,7 +50,7 @@ Each release contains three files.
 | `filesecuresuite_3_5_0.zip.sha256` | The SHA-256 checksum of the zip |
 | `filesecuresuite_3_5_0.zip.sha256.asc` | The GPG signature of the checksum |
 
-Use the GPG key published in this repository, [`filesecuresuite2.0.asc`](filesecuresuite2.0.asc), and not the copy inside the zip. A modified zip could contain a modified key. The fingerprint of the key is:
+Use the GPG key published in this repository, [`filesecuresuite.asc`](filesecuresuite.asc), and not the copy inside the zip. A modified zip could contain a modified key. The fingerprint of the key is:
 
 ```
 0FD9 7EB8 55F7 C5BB 1048 D424 F204 94B9 FAB5 3C10
@@ -64,7 +64,7 @@ In PowerShell:
 Get-Content filesecuresuite_3_5_0.zip.sha256
 
 # 2. The signature must be good and the fingerprint must match (requires GnuPG)
-gpg --import filesecuresuite2.0.asc
+gpg --import filesecuresuite.asc
 gpg --fingerprint mariano@peluso.me
 gpg --verify filesecuresuite_3_5_0.zip.sha256.asc filesecuresuite_3_5_0.zip.sha256
 ```
