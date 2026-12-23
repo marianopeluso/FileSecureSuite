@@ -1,67 +1,81 @@
-# Contributing to File Secure Suite
+# Contributing
 
-Thanks for your interest in contributing. This is a small, single-maintainer open-source project, so please bear with response times — but bug reports, ideas, and pull requests are genuinely welcome.
+Bug reports, suggestions and pull requests are welcome. The project has a single maintainer, so a reply may take some time.
 
 ## Before you start
 
-- For a **security vulnerability**, do not open a public issue — see [`SECURITY.md`](SECURITY.md) for private reporting instructions.
-- For anything else — bugs, feature ideas, questions — open a [GitHub Issue](https://github.com/marianopeluso/FileSecureSuite/issues) first, especially before starting significant work, so we can agree on the approach before you invest time in a pull request.
+- For a **vulnerability**, follow the private procedure in [SECURITY.md](SECURITY.md#report-a-vulnerability).
+- For everything else, open an [issue](https://github.com/marianopeluso/FileSecureSuite/issues). Discuss large changes before you start working on them.
 
-## Reporting a bug
+## Report a bug
 
-Please include:
+Include the following information.
 
-- Your OS and Python version, and the app version (shown at the bottom of the sidebar, e.g. `GUI 2.0.1 / Core 1.1.1`)
-- Exact steps to reproduce
-- What you expected vs. what happened
-- Any error message or traceback (please redact filenames or paths if they're sensitive — never share a password, a private key, or its file)
+- The operating system and, if you run from source, the Python version
+- The versions shown at the bottom of the side menu, for example GUI 3.5.0 and Core 2.1.1
+- The steps to reproduce the problem
+- What you expected and what happened
+- The complete error message
 
-## Proposing a feature
+Remove private file names and paths. Never share a password or a private key.
 
-Open an issue describing the use case, not just the mechanism — what problem it solves and for whom. Given the project's scope (a focused, dependency-light encryption tool, not a full PGP/key-management suite), features that add significant complexity or new external dependencies will be discussed carefully before being accepted.
+## Suggest a feature
 
-## Development setup
+Describe the problem you want to solve and who would benefit. The program has a limited scope and few dependencies. Features that add complexity or new libraries are evaluated with care, because every addition is more code to verify.
+
+## Set up the project
 
 ```bash
 git clone https://github.com/marianopeluso/FileSecureSuite.git
 cd FileSecureSuite
 pip install -r requirements.txt
-python FileSecureSuite_2_0_1.py
+python FileSecureSuite_3_5_0.py
 ```
 
-`fss_core_1_1_1.py` (the cryptographic engine) must stay in the same directory as the GUI file — the GUI imports it directly by module name.
+## Structure
 
-## Code guidelines
+| File | Role |
+|---|---|
+| `FileSecureSuite_3_5_0.py` | Interface, file handling, contacts, email reading |
+| `fss_core_2_1_1.py` | FSS3 engine. It receives bytes, passwords and keys and returns bytes. |
+| `fss_core_1_1_1.py` | Legacy engine for FSS1 and FSS2, read only in this version |
 
-- **Keep `fss_core_*.py` UI-free.** The core module must contain no GUI imports and no user-interface code — it is the security-critical surface, kept small and auditable on its own.
-- **Never weaken a security default silently.** Any change to cryptographic parameters (KDF iterations, key sizes, algorithms, size limits) must be called out explicitly in the pull request description and, once merged, in `CHANGELOG.md` and (if relevant) `FORMAT_SPECIFICATIONS.md`.
-- **Preserve backward-compatible decryption.** Existing FSS2 (and legacy FSS1) files must remain decryptable; if a change affects the container format, it must introduce a new, explicitly versioned format rather than altering FSS2 in place.
-- Match the existing style: plain, explicit Python, no exotic dependencies, comments that explain *why* a security-relevant check exists (see `fss_core_1_1_1.py` for the tone to match).
-- Run the module you changed through `python -m py_compile <file>` before submitting, and manually verify: at minimum, one encrypt/decrypt round trip per mode you touched (password and RSA), across a fresh RSA key pair if you touched key handling.
+## Rules for the code
 
-## Building the Windows executable
+- **Keep the engine separate.** `fss_core_2_*.py` must contain no interface, network, logging or file system code. Every cryptographic choice belongs there.
+- **Do not weaken security defaults.** State clearly in the pull request any change to algorithms, parameters or limits.
+- **Do not change the FSS3 format in place.** A change to the byte layout requires a new format version and an update of [FORMAT_SPECIFICATIONS.md](FORMAT_SPECIFICATIONS.md).
+- **Preserve access to existing files.** FSS3, FSS2 and FSS1 content must remain readable.
+- **Never log secrets.** Passwords, keys, messages and file names must not appear in the log.
+- **Write simple interface texts.** Use short sentences and plain words, and tell the user what to do next.
 
-Releases use a single-file executable built with PyInstaller. In a clean virtual environment with the runtime dependencies installed:
+## Before you submit
+
+1. Compile the files you changed with `python -m py_compile`.
+2. Encrypt and decrypt a message, a file and a message with files, in both modes.
+3. Check that a wrong password, a wrong key and an altered file are refused.
+4. Open an old FSS2 file if you changed the reading of old formats.
+5. Update [CHANGELOG.md](CHANGELOG.md) and the documents affected by the change.
+
+Keep each pull request focused on a single change and explain what it does and why.
+
+## Build the Windows executable
+
+PyInstaller builds a Windows executable only on Windows. Use a clean virtual environment.
 
 ```
-pip install pyinstaller
-pyinstaller --onefile --windowed FileSecureSuite_2_0_1.py
+pip install -r requirements.txt pyinstaller
+pyinstaller --onefile --windowed --name FileSecureSuite_3_5_0 FileSecureSuite_3_5_0.py
 ```
 
-`fss_core_1_1_1.py` is picked up automatically because the GUI imports it; keep both files in the same folder. The result is `dist\FileSecureSuite_2_0_1.exe`. Do not commit build output (`build/`, `dist/`, `*.spec`, `*.exe`): executables go only on the Releases page (zipped together with the public key), with a SHA-256 checksum and GPG signature of the zip.
+The result is `dist\FileSecureSuite_3_5_0.exe`. Both engines are included automatically when the three files are in the same folder. Check the About page of the executable before you distribute it.
 
-## Versioning
+Do not commit executables, archives or checksums. They belong to the Releases page.
 
-The project loosely follows [Semantic Versioning](https://semver.org/): the GUI (`FileSecureSuite_X_Y_Z.py`) and the core engine (`fss_core_X_Y_Z.py`) are versioned and released independently, since a GUI-only change doesn't require a new core file. Breaking changes to the container format or a major interface rewrite bump the major version (as happened for 1.0.5 → 2.0.0).
+## Versions
 
-## Pull requests
-
-1. Fork the repository and create a branch from `main`.
-2. Keep the PR focused on one change — small, reviewable PRs are much easier to merge than large ones.
-3. Describe *what* changed and *why*, and call out any security-relevant implication explicitly.
-4. Update `CHANGELOG.md`, and `FORMAT_SPECIFICATIONS.md` / `SECURITY.md` if the change touches the container format or the security model.
-5. Be responsive to review feedback — this keeps things moving for both of us.
+The interface and the engine have separate version numbers. A change to the interface does not require a new engine. The major version changes when the encrypted format changes.
 
 ## License
 
-By contributing, you agree that your contribution is licensed under the project's [MIT License](LICENSE).
+By contributing you agree that your contribution is released under the [MIT License](LICENSE).

@@ -1,148 +1,172 @@
 # File Secure Suite
 
-**File Secure Suite** is a free, open-source desktop application for encrypting files and text — with a password or with RSA-4096 public-key cryptography. It runs entirely on your machine: no accounts, no cloud, no telemetry, no network calls.
+**File Secure Suite** is a free and open source desktop program that encrypts messages and files with a password or with public key cryptography. It runs entirely on your computer. There are no accounts, no cloud, no telemetry and no network connections.
+
+Version 3 introduces **FSS3**, a new encrypted format designed to resist future quantum computers.
+
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)
 
 > Secret is what you hide. Private is what you choose to reveal. Privacy is the power to selectively reveal oneself to the world. You don't need something to hide to need privacy.
 >
-> — Inspired by Eric Hughes, *A Cypherpunk's Manifesto*, 1993
+> Inspired by Eric Hughes, *A Cypherpunk's Manifesto*, 1993
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)
-![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)
+## Main features
 
-## Why File Secure Suite
+- **Password encryption** with AES-256-GCM and Argon2id. Use your own password or let the program generate random characters or a passphrase.
+- **Key encryption** with a hybrid of X25519 and ML-KEM-1024, the NIST post-quantum standard. An attacker would have to break both.
+- **Messages and files together.** Encrypt a message, up to 5 files, or both in one `.fss3` file.
+- **Email support.** Decrypt finds the encrypted text and attachments inside a pasted email or an email file (`.eml` or Outlook `.msg`).
+- **Multi Files** encrypts or decrypts up to 5 separate files in one operation.
+- **Contacts** stores the public keys you receive, apart from your own keys.
+- **Key Management** covers backup, public key export with QR image, password change and renaming.
+- **Audit log** without messages, file names, passwords or keys.
+- **Old files.** Files created with FSS1 and FSS2 can still be opened.
 
-File Secure Suite exists to protect privacy — for private conversations, sensitive documents, and personal data. It is a neutral tool, like a lock or a pen: what you do with it is entirely up to you. It is anonymous by design (a key identifies only itself, never a verified real-world identity) and it has no signing, authentication, or identity-verification features of any kind — it only encrypts and decrypts.
+## Before you use it
 
-## Key Features
+- **There is no password recovery.** If you lose the password or the private key, nobody can recover the data.
+- **The program does not prove who wrote a message.** It has no digital signatures by design. Anyone who has your public key can encrypt a message for you.
+- **The FSS3 format has not had a formal independent cryptographic audit.** The algorithms are established, but the format that combines them is new. See [SECURITY.md](SECURITY.md#review-status).
 
-- **File encryption**, password-based (AES-256-GCM) or public-key (RSA-4096 hybrid), with drag-and-drop batches of up to 5 files (1 GiB combined)
-- **Text / Chat mode** for encrypting messages or pasted text to copy into any chat app, with the same password or public-key options; nothing is saved unless you choose **Save text…**
-- **Key Management**: RSA-4096 key generation, password-protected private-key backup, public-key export (including as a QR code), and SHA-256 key fingerprints
-- **Audit log** of file and text operations (metadata only — filenames and outcomes, never plaintext or keys) with a live filter
-- **FSS2 authenticated container format**, plus read-only support for decrypting legacy FSS1 files from earlier releases — decrypt with the old password/key, then re-encrypt to adopt FSS2
-- Non-blocking weak-password warnings, one-shot password fields that clear themselves after use, and a self-clearing clipboard (15 seconds) after copying decrypted text
-- Cross-platform: Windows, Linux, macOS
+## Download for Windows
 
-## Mobile Companion (Android)
+The program is a single file for Windows 10 or 11 (64-bit). You do not need Python and there is nothing to install.
 
-[**FSS Mobile**](https://github.com/marianopeluso/FSS-Mobile) is the Android companion to File Secure Suite. It keeps one RSA-4096 key pair on the phone and encrypts short texts, with an optional attachment, to paste into any chat or e-mail app. It uses the same FSS2 format, so the two work together in both directions:
+1. Download `filesecuresuite_3_5_0.zip` from the [Releases](https://github.com/marianopeluso/FileSecureSuite/releases) page.
+2. Verify the download as described below.
+3. Extract the zip into a folder of its own, on your disk or on a USB drive, and start `FileSecureSuite_3_5_0.exe`. The folder must be writable, so avoid `C:\Program Files`.
 
-- texts and `.rsa` files encrypted on the phone open here (*Text* panel or *File → Decrypt*), and vice versa;
-- public and private keys move between the two as standard `.pem` files, and the phone can scan the public-key QR code shown by this app.
+The executable is not signed with a Windows certificate. Windows SmartScreen or an antivirus program may show a warning. For this reason every release includes a SHA-256 checksum signed with the author's GPG key.
 
-FSS Mobile is currently a preliminary (0.x) release: see [its repository](https://github.com/marianopeluso/FSS-Mobile) for downloads and details.
+### Verify the download
 
-## Download (Windows)
+Each release contains three files.
 
-The easiest way to try File Secure Suite on Windows 10 or 11 (64-bit) is the ready-to-run, single-file executable: no Python and no installation needed.
+| File | Content |
+|---|---|
+| `filesecuresuite_3_5_0.zip` | The program and a copy of the author's public GPG key |
+| `filesecuresuite_3_5_0.zip.sha256` | The SHA-256 checksum of the zip |
+| `filesecuresuite_3_5_0.zip.sha256.asc` | The GPG signature of the checksum |
 
-1. Download `filesecuresuite_2_0_1.zip` from the [Releases](https://github.com/marianopeluso/FileSecureSuite/releases) page. It contains `FileSecureSuite_2_0_1.exe` and the author's GPG public key (`filesecuresuite2.0.asc`).
-2. *(Recommended)* Verify the download — see [Verifying the download](#verifying-the-download) below.
-3. Unzip it and double-click the `.exe`. The app creates its `keys`, `texts`, `files`, `backup`, and `logs` folders right beside the `.exe`, so keep it in a folder of its own (or on a USB drive).
-
-> **The executable is not code-signed with a Windows certificate.** Windows SmartScreen or your antivirus may warn that the publisher is unknown, and executables built with PyInstaller are sometimes flagged as false positives. This is why each release ships a SHA-256 checksum signed with the author's GPG key, and why the full source code is in this repository: you can verify the download, or run the app from source and build the executable yourself.
-
-### Verifying the download
-
-Each release contains three files: `filesecuresuite_2_0_1.zip`, `filesecuresuite_2_0_1.zip.sha256` (its SHA-256 checksum), and `filesecuresuite_2_0_1.zip.sha256.asc` (a detached GPG signature of the checksum file).
-
-The author's public key is published in this repository as [`filesecuresuite2.0.asc`](filesecuresuite2.0.asc) — use *that* copy, not the one inside the zip, because a tampered zip could carry a tampered key. Its fingerprint is:
+Use the GPG key published in this repository, [`filesecuresuite2.0.asc`](filesecuresuite2.0.asc), and not the copy inside the zip. A modified zip could contain a modified key. The fingerprint of the key is:
 
 ```
 0FD9 7EB8 55F7 C5BB 1048 D424 F204 94B9 FAB5 3C10
 ```
 
-```powershell
-# 1. Check that the zip matches the published checksum (the two hashes must be identical)
-(Get-FileHash filesecuresuite_2_0_1.zip -Algorithm SHA256).Hash
-Get-Content filesecuresuite_2_0_1.zip.sha256
+In PowerShell:
 
-# 2. Check that the checksum file was signed by the author (requires GnuPG)
+```powershell
+# 1. The two values must be identical
+(Get-FileHash filesecuresuite_3_5_0.zip -Algorithm SHA256).Hash
+Get-Content filesecuresuite_3_5_0.zip.sha256
+
+# 2. The signature must be good and the fingerprint must match (requires GnuPG)
 gpg --import filesecuresuite2.0.asc
-gpg --fingerprint mariano@peluso.me                # must show the fingerprint above
-gpg --verify filesecuresuite_2_0_1.zip.sha256.asc filesecuresuite_2_0_1.zip.sha256
+gpg --fingerprint mariano@peluso.me
+gpg --verify filesecuresuite_3_5_0.zip.sha256.asc filesecuresuite_3_5_0.zip.sha256
 ```
 
-GnuPG will print "Good signature from Mariano Peluso" and, unless you have certified the key yourself, a warning that the key is not trusted — that warning is expected; what matters is that the fingerprint matches.
+GnuPG reports a good signature and may add that the key is not certified. This is expected. What matters is that the fingerprint matches.
 
-## Quick Start (from source)
+## Run from source
+
+You need Python 3.10 or later and a graphical desktop (Windows, Linux or macOS).
 
 ```bash
 git clone https://github.com/marianopeluso/FileSecureSuite.git
 cd FileSecureSuite
 pip install -r requirements.txt
-python FileSecureSuite_2_0_1.py
+python FileSecureSuite_3_5_0.py
 ```
 
-`fss_core_1_1_1.py` must stay in the same directory as `FileSecureSuite_2_0_1.py` — it is the cryptographic engine the GUI imports.
+| Library | Purpose |
+|---|---|
+| [PySide6](https://pypi.org/project/PySide6/) | Interface |
+| [cryptography](https://pypi.org/project/cryptography/) 48 or later | All cryptographic algorithms, including ML-KEM |
 
-## Requirements (running from source)
+The program consists of three files that must stay in the same folder.
 
-The Windows executable needs none of this. To run the Python source you need:
+| File | Purpose |
+|---|---|
+| `FileSecureSuite_3_5_0.py` | Interface and file handling |
+| `fss_core_2_1_1.py` | FSS3 engine, required |
+| `fss_core_1_1_1.py` | Legacy engine, used only to open old FSS1 and FSS2 files. Without it the program starts and reports that old files cannot be opened. |
 
-- Python 3.9 or later
-- [PySide6](https://pypi.org/project/PySide6/) — GUI framework
-- [cryptography](https://pypi.org/project/cryptography/) — AES-GCM, RSA-OAEP, PBKDF2
-- [pyperclip](https://pypi.org/project/pyperclip/) *(optional)* — enables the self-clearing clipboard when copying decrypted text; without it, copy/paste still works manually
+## Quick start
 
-See [`requirements.txt`](requirements.txt).
+**With a password**
 
-## Platform & Portability
+1. Open **Encrypt**, write a message or add files, choose **Password** and press **Encrypt**.
+2. Send the encrypted text or the `.fss3` file. Give the password to the recipient through a different and secure channel.
+3. The recipient opens **Decrypt**, loads the content, enters the password and presses **Decrypt**.
 
-File Secure Suite runs on **Windows, Linux, and macOS** desktops with Python 3.9+ and a graphical environment — PySide6 is a desktop GUI framework, so this app does not run on phones, tablets, or headless/embedded devices; for Android, see [FSS Mobile](#mobile-companion-android). It is distributed as Python source, plus a single-file **Windows executable** (see [Download](#download-windows)) that needs no Python installed. There is no installer: for Linux and macOS, run it from source.
+**With keys**
 
-It needs no installation (beyond the dependencies above when running from source, or nothing at all with the Windows executable) and keeps no system-wide state: you can run it from **any folder, including a USB flash drive**, and carry it between computers. Each copy creates its own `keys`, `texts`, `files`, `backup`, and `logs` folders right beside the application files — beside the `.exe` when you use the executable (see [`DOCUMENTATION.md`](DOCUMENTATION.md#14-files-folders-and-local-data)) — so if several people each run their own copy, on their own PC or from their own USB drive, their keys, encrypted files, saved text, and audit logs stay completely separate. There is no shared server, account, or central database of any kind.
+1. Create your key pair in **Key Generation** and send the public key (`.fss3pub`) to the people you communicate with.
+2. Save the public keys you receive in **Contacts** and compare their fingerprints with the owners.
+3. In **Encrypt**, choose **Keys** and select the contact. Only that person can open the content.
 
-## Usage
+The complete guide is in [DOCUMENTATION.md](DOCUMENTATION.md).
 
-Launch the app and choose a panel from the sidebar:
+## Upgrading from version 2
 
-- **File** — encrypt or decrypt one or more files with a password or an RSA key pair
-- **Text** — encrypt/decrypt text or chat messages, for pasting into email, chat apps, etc.
-- **Key Generation** — create a new RSA-4096 key pair, optionally password-protected
-- **Key Management** — back up, export, and fingerprint your existing keys
-- **Audit Log** — review metadata about past encrypt/decrypt operations on this machine
+- Version 3 opens files and texts created with version 2, with a password or with an RSA key.
+- Version 3 creates only FSS3 content. **Version 2 cannot open it**, so your correspondents need to upgrade too.
+- RSA keys cannot encrypt new content. Create a new key pair and exchange the new public keys.
+- Keep your old RSA private keys for as long as you need the files encrypted with them.
+- The results of version 2 are not moved or changed.
 
-## Security
+Details are in [Moving from version 2](DOCUMENTATION.md#11-moving-from-version-2).
 
-- **AES-256-GCM** for password-based encryption, key derived via **PBKDF2-HMAC-SHA256** with 600,000 iterations and a random 16-byte salt
-- **RSA-4096 with OAEP** (SHA-256) for public-key encryption, wrapping a random AES-256 key (hybrid encryption)
-- Keys are standard **PKCS#8** (private) / **SubjectPublicKeyInfo** (public) PEM, OpenSSL-compatible
-- Password-protected private keys use **PBKDF2-HMAC-SHA256 with 600,000 iterations** and AES-256-CBC (since 2.0.1; keys created with 2.0.0 used 2,048 iterations — see [`DOCUMENTATION.md`](DOCUMENTATION.md#93-password-protecting-the-private-key) to re-protect them)
-- The authenticated **FSS2** container format (see [`FORMAT_SPECIFICATIONS.md`](FORMAT_SPECIFICATIONS.md)) — decryption of legacy **FSS1** files is still supported for backward compatibility, but FSS1 is never used to encrypt new data
-- Per-file size cap (1 GiB) and a dynamic available-RAM check before every operation
-- Symlinks and Windows reparse points are rejected on any path the app writes to or reads from
-- No signing, no identity verification, no key escrow, no backdoor, and no network access of any kind
+## Android app
 
-Full details, threat model notes, and how to report a vulnerability are in [`SECURITY.md`](SECURITY.md). For an in-depth, beginner-friendly explanation of password vs. public-key encryption, key management, the full interface panel-by-panel, and how File Secure Suite compares to OpenPGP/OpenSSL/SSH, see [`DOCUMENTATION.md`](DOCUMENTATION.md).
+[FSS Mobile](https://github.com/marianopeluso/FSS-Mobile) 0.5.3 is the Android companion of **version 2** and uses the FSS2 format.
 
-## File Format
+- Version 3 opens the texts and files encrypted with FSS Mobile, if you have the RSA private key.
+- FSS Mobile cannot open FSS3 content or use the new keys. To encrypt something for an FSS Mobile user you still need version 2.0.1.
 
-Encrypted output uses the `FSS2` container: a fixed binary header (magic, version, algorithm, payload type, KDF parameters) followed by the salt/nonce, an optional RSA-wrapped AES key, and the AES-256-GCM ciphertext with its authentication tag. The exact byte layout is documented in [`FORMAT_SPECIFICATIONS.md`](FORMAT_SPECIFICATIONS.md).
+A separate Android app for the FSS3 format, FSS3 Mobile, is in preparation.
 
-## A Note on Responsible Use
+## Where your data is stored
 
-File Secure Suite is a neutral tool: it can be used well or poorly, and that choice belongs entirely to the person using it. It exists to protect privacy, not to enable harm. Please use it responsibly and lawfully, and extend that same respect to others' privacy. As open-source software, it is provided as-is, without warranty, and its author accepts no liability for how others choose to use it.
+The program creates its folders next to the program file and uses nothing else on the computer.
 
-## Contributing
+| Folder | Content |
+|---|---|
+| `keys` | Your key pairs. Private keys are always protected by a password. |
+| `contacts` | Public keys of other people |
+| `encrypted` | Encrypted results |
+| `decrypted` | Decrypted files, **readable by anyone who can open the folder** |
+| `backup` | Copies of keys and contacts, in dated folders |
+| `logs` | Audit log |
 
-Contributions, bug reports, and suggestions are welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+## Documents
 
-## License
+| Document | Content |
+|---|---|
+| [DOCUMENTATION.md](DOCUMENTATION.md) | Complete user guide |
+| [SECURITY.md](SECURITY.md) | What the program protects, its limits, how to report a vulnerability |
+| [FORMAT_SPECIFICATIONS.md](FORMAT_SPECIFICATIONS.md) | The FSS3 format byte by byte, and the older formats |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to report bugs, contribute and build the executable |
+| [CHANGELOG.md](CHANGELOG.md) | Changes in each release |
 
-Released under the [MIT License](LICENSE).
+## Responsible use
 
-## Support the Project
+File Secure Suite protects private conversations, sensitive documents and personal data. Use it responsibly, within the law and with respect for the privacy of others. The software is provided as is, without warranty. The author is not liable for how it is used.
 
-If File Secure Suite is useful to you, you can support its development with a Lightning Network donation:
+## Support the project
+
+You can support the development with a Lightning Network donation.
 
 ```
 lnurl1dp68gurn8ghj7ampd3kx2ar0veekzar0wd5xjtnrdakj7tnhv4kxctttdehhwm30d3h82unvwqhk6ctjd9skummcxu6qs3rtcq
 ```
 
-Issues and ideas: [GitHub Issues](https://github.com/marianopeluso/FileSecureSuite/issues) · [Discussions](https://github.com/marianopeluso/FileSecureSuite/discussions)
+Questions and ideas are welcome in [Issues](https://github.com/marianopeluso/FileSecureSuite/issues) and [Discussions](https://github.com/marianopeluso/FileSecureSuite/discussions).
 
-## Release History
+## License
 
-See [`CHANGELOG.md`](CHANGELOG.md).
+[MIT License](LICENSE). The program also contains the QR Code generator by [Project Nayuki](https://www.nayuki.io/page/qr-code-generator-library) (MIT License) and the [EFF Large Wordlist](https://www.eff.org/dice) by Joseph Bonneau, Electronic Frontier Foundation (CC BY 3.0 US), from which four hyphenated words were removed.

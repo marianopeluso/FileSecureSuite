@@ -1,8 +1,3 @@
-# File Secure Suite — runtime dependencies
-cryptography
+# File Secure Suite 3 requires Python 3.10 or later
+cryptography>=48
 PySide6
-
-# Optional: enables the clipboard to self-clear automatically after copying
-# decrypted text. Without it, the app still works — copy/paste just has to
-# be done manually and won't clear itself.
-# pyperclip

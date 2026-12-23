@@ -1,6 +1,47 @@
 # Changelog
 
-All notable changes to File Secure Suite are documented here. Dates use the ISO 8601 format (YYYY-MM-DD).
+All notable changes to File Secure Suite. Dates use the format YYYY-MM-DD.
+
+## [3.5.0] - 2026-12-23
+
+Version 3 introduces the FSS3 format and a reorganised interface. **Version 2 cannot open content created with version 3.**
+
+### Added
+
+- **FSS3 format** with a new engine, `fss_core_2_1_1.py`. See [FORMAT_SPECIFICATIONS.md](FORMAT_SPECIFICATIONS.md).
+- **Hybrid post-quantum keys** that combine X25519 with ML-KEM-1024
+- **Argon2id** for passwords, in place of PBKDF2
+- **Generated passwords**: 12 random characters or a passphrase of 6 words, in addition to your own password
+- **Messages with files.** A message and up to 5 files can be encrypted together in one `.fss3` file.
+- **Contacts** page for the public keys of other people, with suggested names, rename, removal with restore, and backup
+- **Email reading in Decrypt.** Encrypted text and attachments are found in pasted emails and in `.eml` and Outlook `.msg` files. If there are several, you can choose which one to open.
+- **Text block with BEGIN and END lines**, found automatically inside a longer text or a quoted reply
+- Conversion of text copied from QRVaultLink QR codes and SonarLink packets
+- Password change and renaming for existing keys
+- Option to add or omit the key reference in the names of encrypted files
+- Warning before saving decrypted files that may contain programs or macros
+
+### Changed
+
+- The pages are now Key Generation, Encrypt, Decrypt, Multi Files, Contacts, Key Management, Audit log and About. Encrypt and Decrypt replace Text. Multi Files replaces File.
+- Encrypted and decrypted results are saved in two separate folders, `encrypted` and `decrypted`.
+- Private keys must always have a password. An unprotected key can no longer be created.
+- Key files use the extensions `.fss3key` and `.fss3pub`.
+- Each backup is saved in its own dated folder.
+- The audit log identifies keys by a short reference and no longer contains the full fingerprint. It also records failed attempts to unlock a private key.
+- Python 3.10 or later and `cryptography` 48 or later are required to run from source.
+
+### Removed
+
+- Creation of FSS2 content and RSA keys. Existing FSS1 and FSS2 content can still be opened with the original password or RSA key.
+- The optional `pyperclip` dependency. The clipboard is now handled by the interface library.
+
+### Upgrade notes
+
+- Create a new key pair and exchange the new public keys with your contacts.
+- Keep your RSA private keys for as long as you need the files encrypted with them.
+- To update an old file, decrypt it and encrypt it again.
+- FSS Mobile 0.5.3 uses the FSS2 format and cannot open FSS3 content.
 
 ## [2.0.1] - 2026-10-04
 

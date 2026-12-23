@@ -1,78 +1,102 @@
-# Security Policy
+# Security
 
-## Supported Versions
+This document explains what File Secure Suite protects, what it does not protect and how to report a vulnerability.
 
-| Version | Supported |
+## Supported versions
+
+| Version | Security fixes |
 |---|---|
-| 2.0.x   | ✅ |
-| 1.0.x   | ❌ (superseded by 2.0.0; please upgrade) |
+| 3.x | Yes |
+| 2.0.x | No, please upgrade to 3.x |
+| 1.0.x | No, please upgrade to 3.x |
 
-Only the latest 2.0.x release receives security fixes.
+Only the latest release receives fixes.
 
-## Reporting a Vulnerability
+## Report a vulnerability
 
-Please **do not** open a public GitHub issue for a security vulnerability.
+Do not open a public issue for a vulnerability. Open the **Security** tab of the repository and choose **Report a vulnerability**. The report is private and visible only to the maintainer until a fix is available.
 
-Instead, use GitHub's private vulnerability reporting: go to the repository's **Security** tab → **Report a vulnerability**. This opens a private advisory visible only to the maintainer until a fix is ready.
+Include the version, a description of the problem and the steps to reproduce it. Never include a real password or private key. You will be credited in the release notes unless you prefer to remain anonymous.
 
-Please include, where possible: the affected version, a description of the issue, and steps to reproduce it. You will receive an acknowledgement and, once the issue is confirmed and fixed, credit in the release notes (unless you prefer to remain anonymous).
+## Review status
 
-## Cryptographic Design
+The FSS3 format has not had a formal independent cryptographic audit. Take this into account before you use the program for data whose exposure would have serious consequences.
 
-File Secure Suite uses:
+- The algorithms come from the Python `cryptography` library. The program does not implement its own ciphers.
+- The way X25519 and ML-KEM-1024 are combined follows an IETF draft, `draft-irtf-cfrg-hybrid-kems`, which is not a final standard.
+- The engine is tested with official vectors from NIST, the RFCs and Wycheproof, and with altered and truncated containers.
+- The format is fully documented in [FORMAT_SPECIFICATIONS.md](FORMAT_SPECIFICATIONS.md). Reviews are welcome.
 
-- **AES-256-GCM** for authenticated payload encryption
-- **RSA-4096 with OAEP** (SHA-256, MGF1-SHA-256) for wrapping a random AES-256 key in public-key (hybrid) mode
-- **PBKDF2-HMAC-SHA-256** with 600,000 iterations for deriving an AES key from a password
-- **Password-protected private keys**: PKCS#8 PEM encrypted with PBES2 (PBKDF2-HMAC-SHA-256, 600,000 iterations, AES-256-CBC) since 2.0.1. Keys created with 2.0.0 used the `cryptography` library default of 2,048 iterations and should be re-protected (see Recommended Practices)
-- **PKCS#8** (private) and **SubjectPublicKeyInfo** (public) PEM key encodings, OpenSSL-compatible
-- The authenticated **FSS2** container format; legacy **FSS1** containers can still be decrypted for backward compatibility but are never produced by new encryption
+## Cryptographic design
 
-Both encryption modes provide authenticated encryption: a modified, incomplete, or tampered container fails authentication rather than producing silently altered plaintext.
+| Purpose | Algorithm |
+|---|---|
+| Content encryption | AES-256-GCM with a random 96-bit nonce and a 128-bit tag |
+| Password derivation | Argon2id (RFC 9106) with 64 MiB of memory, 3 passes and 4 lanes |
+| Key encryption | X25519 and ML-KEM-1024 (FIPS 203) joined with the universal combiner, SHA3-256 |
+| Key derivation | HKDF-SHA-256 (RFC 5869) |
+| Key fingerprint | SHA-256 of the public key |
+| Random values | The secure generator of the operating system |
 
-## What File Secure Suite Protects
+- Every encrypted item uses a new random salt, a new nonce and a new AES key.
+- The whole header is authenticated. A change in any byte of the container makes decryption fail.
+- No partial data is returned when decryption fails.
+- A private key is always stored encrypted with a password.
+- The content of the encrypted file includes the original file name. The name given to the encrypted file is a separate matter, described under *Metadata* below.
 
-- The **confidentiality** of file or text content, given a sufficiently strong password or an uncompromised private key
-- The **integrity** of encrypted containers — tampering with the ciphertext or header causes decryption to fail
-- **Anonymity of the key itself**: an FSS key pair identifies only itself, never a verified real-world identity
+## What the program protects
 
-## What File Secure Suite Does NOT Protect
+- **Confidentiality** of messages and files, provided that the password is strong or the private key has not been compromised.
+- **Integrity** of encrypted content. A modified or incomplete container is refused.
+- **Long-term confidentiality** in Keys mode. The hybrid design is intended to protect content recorded today against a future quantum computer.
 
-- **A compromised endpoint.** Malware, keyloggers, screen-capture tools, clipboard monitors, or an unlocked/unattended computer can bypass this or any encryption software.
-- **Sender identity or authenticity.** There is no digital signature functionality. A valid RSA-encrypted message proves only that it can be opened by the matching private key — not who created it.
-- **Metadata.** Encrypted filenames typically still contain the original filename; the local audit log records filenames, methods, and outcomes (never plaintext or keys); Text-mode results are kept in memory and are not saved automatically; when you use **Save text…**, the file is written to disk **unencrypted** (starting text and result together, in readable form) in the location you choose (by default the `texts` folder).
-- **Transport-level anonymity.** File Secure Suite protects content, not the channel it travels over — it is not an anonymity network and does not hide who is talking to whom.
-- **Forward secrecy.** If a private key is later compromised, any previously recorded FSS2 container encrypted for it can then be decrypted. There is no ephemeral key ratcheting.
-- **Post-quantum security.** RSA-4096 is not post-quantum; data that must stay confidential for a very long time should account for "harvest now, decrypt later" risk.
-- **Weak, reused, or guessable passwords.** PBKDF2 (600,000 iterations) raises the cost of each guess but cannot make a predictable password strong.
-- **A lost password or private key.** There is no recovery mechanism, backdoor, master key, or key escrow, by design.
+## What the program does not protect
 
-## Hardening Measures
+**A compromised computer.** Malware can read passwords while you type them, copy decrypted files or modify the program itself. No encryption program can prevent this.
 
-- Symlinks and Windows reparse points are rejected on every path the application reads from or writes to
-- A hard 1 GiB combined-size cap plus a dynamic available-RAM check (5x safety margin) before every file operation
-- The clipboard self-clears 15 seconds after copying decrypted text
-- A non-blocking heuristic warning flags obviously weak passwords (short repeating patterns, sequential runs) without blocking them
-- RSA private-key protection passwords require 12–128 characters including an uppercase letter, a lowercase letter, a digit, and a symbol
-- Decryption failures return a single generic error rather than distinguishing "wrong password" from "wrong key" from "tampered data," to avoid giving an attacker a distinguishing oracle
+**The identity of the sender.** There are no digital signatures. A message that opens correctly proves only that its author had your public key or knew the password. If someone uses your computer or your email account, they can write in your name. Confirm important messages through another channel.
 
-## Recommended Practices
+**Replaced public keys.** A person who can alter your communications could send you their own key in place of the real one. Compare the whole fingerprint with the owner through a different channel.
 
-1. Use a unique, high-entropy password or passphrase — a password manager or a truly random multi-word passphrase is preferable to a predictable word with substitutions.
-2. Generate a separate RSA key pair per identity, project, or conversation rather than reusing one everywhere.
-3. Verify a correspondent's public-key **fingerprint** (full SHA-256, shown in Key Management) through a separate trusted channel before trusting it.
-4. Keep at least one verified, offline backup of every private key you still need, stored **separately** from its password.
-   If the key was created with 2.0.0, re-protect it with the stronger 2.0.1 parameters (same key and fingerprint; OpenSSL asks for the old and the new password):
-   `openssl pkcs8 -topk8 -v2 aes-256-cbc -v2prf hmacWithSHA256 -iter 600000 -in old_private.pem -out new_private.pem`
-5. Treat decrypted files, saved text files, clipboard contents, and audit-log metadata according to their real sensitivity — none of these are encrypted at rest.
-6. Never send a private key to someone who only needs to encrypt data for you — they only need your public key.
+**Weak passwords.** Anyone who obtains an encrypted file can try to guess its password without limits. Argon2id makes each attempt slower and more expensive but cannot protect a predictable password.
 
-## Verifying the Windows Executable
+**Metadata.** Encryption does not hide who communicates with whom, when and how much. In particular:
 
-The Windows executable is distributed inside a zip attached to each release, and it is **not code-signed with a Windows certificate**, so SmartScreen or antivirus software may flag it. To confirm that what you downloaded is what the author published, check the zip's SHA-256 checksum and the GPG signature of that checksum (`.zip.sha256` and `.zip.sha256.asc`, attached to the same release) against the public key published in this repository (`filesecuresuite2.0.asc`, fingerprint `0FD9 7EB8 55F7 C5BB 1048 D424 F204 94B9 FAB5 3C10`). Step-by-step commands are in the [README](README.md#verifying-the-download). If you prefer not to trust a binary at all, run the app from source or build the executable yourself with PyInstaller (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
+- Multi Files keeps the original file name in the name of the encrypted file, for example `contract.pdf_2026-12-23_09-30-00.fss3`. A single file encrypted in Encrypt follows the same rule. Rename the encrypted file if its name reveals too much.
+- In Keys mode the file name also ends with the key reference, the first 12 characters of the key fingerprint. Anyone who has the public key can recognise it. You can turn this off before encrypting.
+- The size of the encrypted file reveals the approximate size of the content.
+- Contact names are visible as file names in the `contacts` folder.
 
-## Known Limitations
+**Forward secrecy.** The same key pair is used until you replace it. If a private key and its password are compromised, all earlier content encrypted for that key can be read.
 
-- No digital signatures, sender authentication, or non-repudiation
-- No built-in key server, web of trust, or certificate authority — public keys must be authenticated out of band
-- Legacy FSS1 support exists purely for reading old files; do not rely on it for new data
+**Decrypted files.** Files in the `decrypted` folder, texts you save and the clipboard are not encrypted. Deleting a file does not guarantee that it cannot be recovered from the disk.
+
+**Lost passwords and keys.** There is no recovery, no backdoor and no master key.
+
+## Protective measures in the program
+
+- Passwords must have from 12 to 128 characters. The program estimates their strength and asks for confirmation before it uses a weak one.
+- Header fields and sizes are checked before any memory is allocated. Files that request excessive Argon2id resources are refused.
+- File names found inside encrypted content are made safe before use. They cannot point to another folder.
+- Automatic saving never overwrites existing files.
+- Symbolic links and Windows reparse points are refused.
+- The program's data folders are restricted to the current user account.
+- Decrypted text copied with the button of the program is removed from the clipboard after 15 seconds, if it is still there.
+- A warning appears before saving files that may contain programs, scripts or macros. The program does not scan for viruses.
+- The program checks the key reference in the name of each contact file and refuses a contact whose key has changed. A person who can write in the folder could change both, so this does not replace the comparison of fingerprints.
+- The encryption engines are loaded only from the folder of the program.
+
+## Recommended practices
+
+1. Use a generated passphrase, especially for private keys.
+2. Share a password through a different channel from the encrypted content, for example by phone.
+3. Compare the whole fingerprint of a new public key with its owner, in person or by voice.
+4. Keep a backup of your private keys on another device, and keep the password somewhere else.
+5. If you change the password of a private key, make a new backup. Earlier copies still open with the old password.
+6. Delete decrypted files when you no longer need them.
+7. Lock your computer when you leave it and use full disk encryption.
+8. Verify every download as described in the [README](README.md#verify-the-download).
+
+## Older formats
+
+FSS1 and FSS2 content can be opened but not created. It is handled by a separate legacy engine, `fss_core_1_1_1.py`. FSS2 uses PBKDF2 for passwords and RSA-4096 for keys. **RSA is not resistant to quantum computers.** Encrypting a file again with FSS3 protects the new copy. It does not protect copies of the old file that someone may have already obtained.
