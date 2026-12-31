@@ -1,6 +1,6 @@
 # User guide
 
-This guide describes File Secure Suite 3.5.0. For a short introduction see the [README](README.md).
+This guide describes File Secure Suite 3.5.2. For a short introduction see the [README](README.md).
 
 ## Contents
 
@@ -292,6 +292,12 @@ Old content requires the file `fss_core_1_1_1.py`, which is included in the exec
 4. AES-256-GCM encrypts the content.
 
 The private key is itself stored in a container protected in password mode. Its security therefore also depends on its password.
+
+### One key for files and sign-in
+
+From engine 2.3.0 the same private key that opens your files can also sign you in to sites and programs that support FSS3 authentication. The engine derives a separate sign-in key for each site or program and for each account. It is never saved, and it cannot open your files.
+
+This function is **experimental** and has not had an independent review. It is a component for developers. File Secure Suite for desktop does not use it and still does not connect to the Internet. The details are in [FORMAT_SPECIFICATIONS.md](FORMAT_SPECIFICATIONS.md#8-authentication-experimental).
 
 ### Why post-quantum
 

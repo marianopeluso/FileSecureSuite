@@ -25,6 +25,7 @@ The FSS3 format has not had a formal independent cryptographic audit. Take this 
 - The algorithms come from the Python `cryptography` library. The program does not implement its own ciphers.
 - The way X25519 and ML-KEM-1024 are combined follows an IETF draft, `draft-irtf-cfrg-hybrid-kems`, which is not a final standard.
 - The engine is tested with official vectors from NIST, the RFCs and Wycheproof, and with altered and truncated containers.
+- The authentication functions of the engine (FSS3-AUTH) are **experimental** and have had no independent review. The desktop program does not use them.
 - The format is fully documented in [FORMAT_SPECIFICATIONS.md](FORMAT_SPECIFICATIONS.md). Reviews are welcome.
 
 ## Cryptographic design
@@ -43,6 +44,20 @@ The FSS3 format has not had a formal independent cryptographic audit. Take this 
 - No partial data is returned when decryption fails.
 - A private key is always stored encrypted with a password.
 - The content of the encrypted file includes the original file name. The name given to the encrypted file is a separate matter, described under *Metadata* below.
+
+## Authentication to sites and programs
+
+From version 2.3.0 the engine can use the FSS3 private key to sign in to a site or a program. The server stores only a public key, so there is no password or password hash to steal from it. Each challenge can be answered only by the matching key, is bound to the address, the account and the browser session, and expires after 60 seconds by default.
+
+Before you use these functions, take these points into account.
+
+- They are experimental and have had no independent review. Do not use them to protect services that matter.
+- The server must delete each challenge at the first answer, limit the attempts, use HTTPS and create a new session after the sign-in. The engine cannot do this.
+- The client must read the address from the browser and never from the page.
+- A site that receives the FSS3 public key used for files can recognise the same person on other sites that receive it. The derived sign-in keys are different on every site.
+- They do not protect an infected device or a session stolen after the sign-in.
+- If the page itself opens the private key, whoever controls or imitates the site could steal the key and its password.
+- If you lose the private key or its password, you also lose the access. If someone obtains both, they can open your files and sign in with your name.
 
 ## What the program protects
 

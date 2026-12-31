@@ -2,6 +2,22 @@
 
 All notable changes to File Secure Suite. Dates use the format YYYY-MM-DD.
 
+## [3.5.2] - 2026-12-31
+
+Engine update. The FSS3 format does not change. Files, messages and keys created with 3.5.0 open with 3.5.2 and the other way round. If you only encrypt and decrypt with the desktop program, nothing changes for you.
+
+### Added
+
+- New engine, `fss_core_2_3_0.py`, in place of `fss_core_2_1_1.py`
+- **Authentication to sites and programs (experimental)**, for developers. The normal `.fss3key` private key can be used both for files and to sign in. The engine derives a different sign-in key for each site or program and account, and never saves it. See [FORMAT_SPECIFICATIONS.md](FORMAT_SPECIFICATIONS.md#8-authentication-experimental) and [SECURITY.md](SECURITY.md#authentication-to-sites-and-programs).
+
+### Changed
+
+- The encryption and decryption code is the same as in engine 2.1.1.
+- The pages and functions of the program do not change. The desktop program does not use the authentication functions.
+
+Version 3.5.1 and engine 2.2.0 were internal and were not published.
+
 ## [3.5.0] - 2026-12-23
 
 Version 3 introduces the FSS3 format and a reorganised interface. **Version 2 cannot open content created with version 3.**

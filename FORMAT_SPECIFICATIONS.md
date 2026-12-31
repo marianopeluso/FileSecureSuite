@@ -1,6 +1,6 @@
 # Format specifications
 
-This document describes the FSS3 format, version 1, as implemented in `fss_core_2_1_1.py`. It contains everything needed to write a compatible implementation. The older FSS2 and FSS1 formats, which can be read but no longer created, are described at the end.
+This document describes the FSS3 format, version 1, as implemented in `fss_core_2_3_0.py`. It contains everything needed to write a compatible implementation. Section 8 describes authentication with FSS3 keys, which is separate from the container format. The older FSS2 and FSS1 formats, which can be read but no longer created, are described at the end.
 
 ## Contents
 
@@ -11,11 +11,12 @@ This document describes the FSS3 format, version 1, as implemented in `fss_core_
 5. [Input key material](#5-input-key-material)
 6. [Encryption and decryption](#6-encryption-and-decryption)
 7. [Keys](#7-keys)
-8. [Generated passwords](#8-generated-passwords)
-9. [Text form](#9-text-form)
-10. [Test vector](#10-test-vector)
-11. [FSS2, read only](#11-fss2-read-only)
-12. [FSS1, read only](#12-fss1-read-only)
+8. [Authentication, experimental](#8-authentication-experimental)
+9. [Generated passwords](#9-generated-passwords)
+10. [Text form](#10-text-form)
+11. [Test vector](#11-test-vector)
+12. [FSS2, read only](#12-fss2-read-only)
+13. [FSS1, read only](#13-fss1-read-only)
 
 ## 1. Conventions
 
@@ -209,7 +210,108 @@ A `.fss3key` file is an FSS3 container in password mode with content type `0x03`
 
 FSS3 keys are not compatible with OpenSSL, OpenPGP or SSH.
 
-## 8. Generated passwords
+## 8. Authentication, experimental
+
+FSS3-AUTH, version 1, uses an FSS3 private key to sign in to a site or a program. It is **experimental** and has had no independent review. It does not change the FSS3 container and File Secure Suite for desktop does not use it.
+
+The user has only the `.fss3key` file of [section 7](#7-keys). The sign-in key is derived from it when needed and is never saved. The server stores the public part of the sign-in key.
+
+`sized(text)` is the length of the UTF-8 text in 2 bytes, followed by the text. An account name is normalised with Unicode NFC, has from 1 to 255 bytes and contains no control characters.
+
+### 8.1 Origin and realm
+
+The **origin** is the address as the browser reports it, such as `https://example.com`. It is in lower case, without a final slash and without the default port. Only `https` is accepted, except for `localhost` and `127.0.0.1`. International names use the punycode form.
+
+The **realm** decides which sign-in key is derived.
+
+| Case | Realm |
+|---|---|
+| Site | The origin |
+| Program that can be opened from more than one address | A code that the program creates once: a name of 1 to 32 lower-case letters and digits starting with a letter, then `-` and 32 random lower-case hexadecimal digits |
+
+A program code can never be equal to an origin. Challenges are always bound to the origin, in both cases.
+
+### 8.2 Sign-in key
+
+```
+seeds = HKDF-SHA-256(ikm  = ML-KEM-1024 seed (64) || X25519 private key (32),
+                     salt = empty,
+                     info = "FSS3-AUTH login key v1" || sized(realm) || sized(account),
+                     96 bytes)
+```
+
+The first 64 bytes are the ML-KEM-1024 seed of the sign-in key and the last 32 are its X25519 private key. The public key has 1,601 bytes.
+
+```
+0x11 || ML-KEM-1024 public key (1568) || X25519 public key (32)
+```
+
+The first byte is different from that of the keys in section 7, so neither kind of key can be used in place of the other. The text form uses the lines `-----BEGIN FSS3 AUTH PUBLIC KEY-----` and `-----END FSS3 AUTH PUBLIC KEY-----`.
+
+### 8.3 Challenge, from server to client
+
+| Offset | Size | Field |
+|---|---|---|
+| 0 | 4 | Magic `FSSA` |
+| 4 | 1 | Version `0x01` |
+| 5 | 1 | Record type `0x02` |
+| 6 | 1 | Suite `0x02` |
+| 7 | 1 | Purpose. `0x01` sign in, `0x02` register a key |
+| 8 | 8 | Expiry in Unix seconds |
+| 16 | 16 | Random challenge identifier, `id` |
+| 32 | 32 | Session binding, `SHA-256("FSS3-AUTH-v1 session" \|\| session identifier)` |
+| 64 | 1568 | ML-KEM-1024 ciphertext |
+| 1632 | 32 | Ephemeral X25519 public key |
+| 1664 | variable | `sized(origin)` |
+| after the origin | 32 | Confirmation |
+
+Record type `0x01` is reserved. The session identifier is random and has at least 16 bytes. The lifetime is 60 seconds by default and can be from 10 to 300.
+
+The server computes the shared secrets as in [section 5.2](#52-keys-mode), with the public sign-in key.
+
+```
+ikm          = SHA3-256(ss_M || ss_X || ct_M || ct_X || ek_M || ek_X || "FSS3-AUTH-v1")
+context      = "FSSA" || 0x01 || 0x02 || 0x02 || purpose || sized(origin) || sized(account)
+key(use)     = HKDF-SHA-256(ikm, salt = id, info = "FSSA" || byte(length of use) || use || context, 32)
+confirmation = HMAC-SHA-256(key("confirmation"), all previous bytes of the challenge)
+answer       = HMAC-SHA-256(key("answer"), whole challenge)
+```
+
+The server keeps the identifier, the purpose, the expiry, the session binding and the SHA-256 of `answer`. It does not keep `answer`.
+
+### 8.4 Response, from client to server
+
+The client checks that the origin in the challenge is the one reported by the browser, checks the purpose, computes the same keys with its private sign-in key and compares the confirmation in constant time. If a check fails, it does not answer.
+
+| Offset | Size | Field |
+|---|---|---|
+| 0 | 7 | `FSSA`, `0x01`, record type `0x03`, suite `0x02` |
+| 7 | 16 | Challenge identifier |
+| 23 | 32 | `answer` |
+
+The server removes the challenge from its list at the first response, right or wrong. It then checks identifier, answer, session, purpose and expiry. For an unknown account it sends a challenge made with a public key without an owner, so that the reply does not reveal whether the account exists. The other duties of the server and the client are in [SECURITY.md](SECURITY.md#authentication-to-sites-and-programs).
+
+### 8.5 Test vector
+
+The FSS3 private key has the 96 bytes from `00` to `5f` after the version byte. The account is `alice`. Never use this key.
+
+```
+realm        : https://example.com
+seeds        : ad21d8d0af5a50fac7e46695991b3668c4b428ac3cd45cc0aeb9736be89e4caf
+               b9b71a0c9e269ac2bb024e1c73e2c54074ddd403a8c580405bed8736f56b64fb
+               5d81413577c1df7abe33214e054f6566be89952f0b583d9c27b595a9b1cac836
+fingerprint  : e087dc72e10c8861d317cca9fd7250184ec5ad8edf75e2c7f1bd38c64c3ddbab
+
+realm        : demo-000102030405060708090a0b0c0d0e0f
+seeds        : 7fccde4e4c71fa60cda1894b9728e6b1bb1deb11a29cab70175c671a664d33f8
+               2800775a55927f5c7442a649bca3b8b758baffd1a07f25db8c1374dc359d83b2
+               ed3e0f43a5027a0b41b68202be698cdf0b9c990ac972900d8916ff744fe3fce4
+fingerprint  : 61ad5a268f633980a8d2e77268cf6c27edd179f6a33af8ed4f547c6f8f0c8491
+```
+
+The fingerprint is the SHA-256 of the 1,601 bytes of the public sign-in key.
+
+## 9. Generated passwords
 
 - **Random characters.** 12 symbols chosen uniformly from the 94 printable ASCII characters from `0x21` to `0x7E`, about 78.7 bits.
 - **Passphrase.** 6 words chosen uniformly from a list of 7,772 and joined by `-`, about 77.5 bits.
@@ -222,7 +324,7 @@ The list is the EFF Large Wordlist without `drop-down`, `felt-tip`, `t-shirt` an
 
 The password strength estimate shown by the program is advice and is not part of the format.
 
-## 9. Text form
+## 10. Text form
 
 A reader accepts two forms.
 
@@ -239,7 +341,7 @@ The block can be anywhere in a longer text, such as an email. Before decoding, r
 
 The first 4 bytes, raw or decoded from Base64, identify the generation: `FSS3`, `FSS2` or `FSS1`.
 
-## 10. Test vector
+## 11. Test vector
 
 Password mode, content type text, free password. The password is encoded in UTF-8. Values are hexadecimal unless they are text.
 
@@ -258,7 +360,7 @@ nonce        : 217d0cc700591d1dd34d086c
 plaintext    : Testo di prova FSS3 – àèìòù
 ```
 
-## 11. FSS2, read only
+## 12. FSS2, read only
 
 FSS2 was created by version 2 and is read by `fss_core_1_1_1.py`.
 
@@ -280,7 +382,7 @@ Every byte before the ciphertext is associated data of AES-GCM. The plaintext of
 
 RSA keys are PEM files, `SubjectPublicKeyInfo` for public keys and PKCS#8 for private keys, from 4096 to 8192 bits. The fingerprint is the SHA-256 of the DER form of the public key.
 
-## 12. FSS1, read only
+## 13. FSS1, read only
 
 FSS1 was created by version 1.
 

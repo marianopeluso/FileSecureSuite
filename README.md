@@ -21,6 +21,7 @@ Version 3 introduces **FSS3**, a new encrypted format designed to resist future 
 - **Multi Files** encrypts or decrypts up to 5 separate files in one operation.
 - **Contacts** stores the public keys you receive, apart from your own keys.
 - **Key Management** covers backup, public key export with QR image, password change and renaming.
+- **One key for files and sign-in (experimental).** The engine can also use your FSS3 key to sign in to sites and programs that support it. This is for developers. The desktop program does not have a page for it yet. See [Authentication](FORMAT_SPECIFICATIONS.md#8-authentication-experimental).
 - **Audit log** without messages, file names, passwords or keys.
 - **Old files.** Files created with FSS1 and FSS2 can still be opened.
 
@@ -34,9 +35,9 @@ Version 3 introduces **FSS3**, a new encrypted format designed to resist future 
 
 The program is a single file for Windows 10 or 11 (64-bit). You do not need Python and there is nothing to install.
 
-1. Download `filesecuresuite_3_5_0.zip` from the [Releases](https://github.com/marianopeluso/FileSecureSuite/releases) page.
+1. Download `filesecuresuite_3_5_2.zip` from the [Releases](https://github.com/marianopeluso/FileSecureSuite/releases) page.
 2. Verify the download as described below.
-3. Extract the zip into a folder of its own, on your disk or on a USB drive, and start `FileSecureSuite_3_5_0.exe`. The folder must be writable, so avoid `C:\Program Files`.
+3. Extract the zip into a folder of its own, on your disk or on a USB drive, and start `FileSecureSuite_3_5_2.exe`. The folder must be writable, so avoid `C:\Program Files`.
 
 The executable is not signed with a Windows certificate. Windows SmartScreen or an antivirus program may show a warning. For this reason every release includes a SHA-256 checksum signed with the author's GPG key.
 
@@ -46,9 +47,9 @@ Each release contains three files.
 
 | File | Content |
 |---|---|
-| `filesecuresuite_3_5_0.zip` | The program and a copy of the author's public GPG key |
-| `filesecuresuite_3_5_0.zip.sha256` | The SHA-256 checksum of the zip |
-| `filesecuresuite_3_5_0.zip.sha256.asc` | The GPG signature of the checksum |
+| `filesecuresuite_3_5_2.zip` | The program and a copy of the author's public GPG key |
+| `filesecuresuite_3_5_2.zip.sha256` | The SHA-256 checksum of the zip |
+| `filesecuresuite_3_5_2.zip.sha256.asc` | The GPG signature of the checksum |
 
 Use the GPG key published in this repository, [`filesecuresuite.asc`](filesecuresuite.asc), and not the copy inside the zip. A modified zip could contain a modified key. The fingerprint of the key is:
 
@@ -60,13 +61,13 @@ In PowerShell:
 
 ```powershell
 # 1. The two values must be identical
-(Get-FileHash filesecuresuite_3_5_0.zip -Algorithm SHA256).Hash
-Get-Content filesecuresuite_3_5_0.zip.sha256
+(Get-FileHash filesecuresuite_3_5_2.zip -Algorithm SHA256).Hash
+Get-Content filesecuresuite_3_5_2.zip.sha256
 
 # 2. The signature must be good and the fingerprint must match (requires GnuPG)
 gpg --import filesecuresuite.asc
 gpg --fingerprint mariano@peluso.me
-gpg --verify filesecuresuite_3_5_0.zip.sha256.asc filesecuresuite_3_5_0.zip.sha256
+gpg --verify filesecuresuite_3_5_2.zip.sha256.asc filesecuresuite_3_5_2.zip.sha256
 ```
 
 GnuPG reports a good signature and may add that the key is not certified. This is expected. What matters is that the fingerprint matches.
@@ -79,7 +80,7 @@ You need Python 3.10 or later and a graphical desktop (Windows, Linux or macOS).
 git clone https://github.com/marianopeluso/FileSecureSuite.git
 cd FileSecureSuite
 pip install -r requirements.txt
-python FileSecureSuite_3_5_0.py
+python FileSecureSuite_3_5_2.py
 ```
 
 | Library | Purpose |
@@ -91,8 +92,8 @@ The program consists of three files that must stay in the same folder.
 
 | File | Purpose |
 |---|---|
-| `FileSecureSuite_3_5_0.py` | Interface and file handling |
-| `fss_core_2_1_1.py` | FSS3 engine, required |
+| `FileSecureSuite_3_5_2.py` | Interface and file handling |
+| `fss_core_2_3_0.py` | FSS3 engine, required. It also contains the experimental authentication functions. |
 | `fss_core_1_1_1.py` | Legacy engine, used only to open old FSS1 and FSS2 files. Without it the program starts and reports that old files cannot be opened. |
 
 ## Quick start
