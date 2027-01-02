@@ -1,6 +1,8 @@
 # --- File Secure Suite user data. NEVER commit these ---
-# The program creates these folders next to its files. They can contain
-# private keys, contacts, decrypted files and the audit log.
+# The program saves everything in FSS_Data, next to its files. Versions up to 3.5.2
+# used separate folders. They can contain private keys, contacts, decrypted files
+# and the audit log.
+/FSS_Data/
 /keys/
 /contacts/
 /encrypted/
@@ -46,3 +48,4 @@ dist/
 # --- System files ---
 .DS_Store
 Thumbs.db
+
