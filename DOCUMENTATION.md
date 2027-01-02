@@ -1,6 +1,6 @@
 # User guide
 
-This guide describes File Secure Suite 3.5.2. For a short introduction see the [README](README.md).
+This guide describes File Secure Suite 3.5.5. For a short introduction see the [README](README.md).
 
 ## Contents
 
@@ -70,7 +70,7 @@ A key pair has two parts.
 
 To create a pair, enter a name such as "work" or "personal", choose a password and press the button. The name is used only in the file names. The password protects the private key and is always required. A generated passphrase is a good choice here because you will need it for a long time.
 
-The program saves four files in the `keys` folder.
+The program saves four files in the `keys` folder, inside `FSS_Data`.
 
 | File | Content | Share it? |
 |---|---|---|
@@ -217,7 +217,7 @@ This page is for your own keys.
 
 ### Backups
 
-Each backup has its own folder, for example `backup/keys_2026-12-23_09-30-00`, and never replaces an earlier one. The files keep their original names.
+Each backup has its own folder, for example `FSS_Data/backup/keys_2026-12-23_09-30-00`, and never replaces an earlier one. The files keep their original names.
 
 - The `backup` folder is on the same disk as the program. Copy it to a USB drive or another device.
 - Keep the password in a different place from the key.
@@ -235,13 +235,13 @@ The log records the date, the operation, the method and the result. It includes 
 
 It never contains messages, file names, passwords or keys. Operations with keys show the key reference, so a person who reads the log and has a public key can see when that key was used.
 
-The log is the file `logs/encryption_audit.log`. You can delete it at any time and the program will create a new one.
+The log is the file `FSS_Data/logs/encryption_audit.log`. You can delete it at any time and the program will create a new one.
 
 ## 10. Files and folders
 
-The program creates its folders next to the program file. It works from any writable folder, including a USB drive. Two copies in different folders do not share any data.
+The program saves everything in the folder `FSS_Data`, which it creates next to the program file the first time it saves something. It works from any writable folder, including a USB drive. Two copies in different folders do not share any data.
 
-| Folder | Content | Encrypted |
+| Folder inside `FSS_Data` | Content | Encrypted |
 |---|---|---|
 | `keys` | Your key pairs | Private keys only |
 | `contacts` | Public keys of other people. Removed contacts are in `contacts/removed`. | No |
@@ -250,9 +250,29 @@ The program creates its folders next to the program file. It works from any writ
 | `backup` | Copies of keys and contacts | Private keys only |
 | `logs` | Audit log | No |
 
-If the folder of the program is synchronised with a cloud service, the content of `decrypted` is uploaded too.
+To move the program to another place, move `FSS_Data` with it. If the folder of the program is synchronised with a cloud service, the content of `decrypted` is uploaded too.
 
-To uninstall the program, copy your keys and contacts elsewhere if you still need them and delete the folder.
+Versions up to 3.5.2 kept these folders next to the program. To go on using them, close the program and move them into `FSS_Data`.
+
+### Open files with a double click (Windows only)
+
+In Windows the program gives an icon to its files and opens them with a double click. It does this by itself the first time it starts, for your user only and without administrator rights.
+
+| File | Opens in |
+|---|---|
+| Encrypted file (`.fss3`) | Decrypt, with the file loaded |
+| Public key (`.fss3pub`) | Contacts. The key is saved only when you press **Add contact**. |
+| Private key (`.fss3key`) | Key Management |
+
+The program only loads the file. It always asks for the password. If a window of the program is already open, the file opens there.
+
+If another program already opens one of these types, File Secure Suite does not replace it. To choose which types to connect, use the ticks in **About**, under **Open files with a double click**. The program remembers the ticks you remove.
+
+If you move the program, start it once from its new place and the double click works again.
+
+### Uninstall
+
+In Windows, remove the ticks in **About**, under **Open files with a double click**. Copy your keys and contacts elsewhere if you still need them, then delete the folder.
 
 ## 11. Moving from version 2
 

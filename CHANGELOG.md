@@ -2,6 +2,32 @@
 
 All notable changes to File Secure Suite. Dates use the format YYYY-MM-DD.
 
+## [3.5.5] - 2027-01-02
+
+Update of the interface. The engines and the FSS3 format do not change. Files, messages and keys created with 3.5.0 and 3.5.2 open with 3.5.5 and the other way round.
+
+### Added
+
+- **Icons and double click, in Windows only,** for encrypted files, public keys and private keys. They open in Decrypt, Contacts and Key Management. The program connects them at the first start, for the current user only, and leaves alone the types already opened by another program. You can turn them off in About.
+- If the program is already open, the file opens in that window.
+- Icon of the program
+
+### Changed
+
+- **Everything the program saves is now in one folder, `FSS_Data`**, next to the program. See the upgrade notes.
+- In Windows, the program started from source no longer leaves a console window open.
+
+### Fixed
+
+- Without the legacy engine, a damaged public key file caused an internal error instead of a message.
+
+### Upgrade notes
+
+- The program does not move the folders of earlier versions. Close it and move `keys`, `contacts`, `encrypted`, `decrypted`, `backup` and `logs` into `FSS_Data`. Until then your keys and contacts do not appear, but they are still in the old folders.
+- After the move, versions up to 3.5.2 no longer find the folders.
+
+Versions 3.5.3 and 3.5.4 were internal and were not published.
+
 ## [3.5.2] - 2026-12-31
 
 Engine update. The FSS3 format does not change. Files, messages and keys created with 3.5.0 open with 3.5.2 and the other way round. If you only encrypt and decrypt with the desktop program, nothing changes for you.

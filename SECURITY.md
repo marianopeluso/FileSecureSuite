@@ -100,6 +100,7 @@ Before you use these functions, take these points into account.
 - A warning appears before saving files that may contain programs, scripts or macros. The program does not scan for viruses.
 - The program checks the key reference in the name of each contact file and refuses a contact whose key has changed. A person who can write in the folder could change both, so this does not replace the comparison of fingerprints.
 - The encryption engines are loaded only from the folder of the program.
+- A file opened with a double click is only loaded in its page. The password is always asked and a public key is saved only after you confirm. If a window is already open, the path of the file reaches it through a local channel reserved to the current user. The program does not use the network.
 
 ## Recommended practices
 

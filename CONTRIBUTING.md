@@ -12,7 +12,7 @@ Bug reports, suggestions and pull requests are welcome. The project has a single
 Include the following information.
 
 - The operating system and, if you run from source, the Python version
-- The versions shown at the bottom of the side menu, for example GUI 3.5.2 and Core 2.3.0
+- The versions shown at the bottom of the side menu, for example GUI 3.5.5 and Core 2.3.0
 - The steps to reproduce the problem
 - What you expected and what happened
 - The complete error message
@@ -29,16 +29,17 @@ Describe the problem you want to solve and who would benefit. The program has a 
 git clone https://github.com/marianopeluso/FileSecureSuite.git
 cd FileSecureSuite
 pip install -r requirements.txt
-python FileSecureSuite_3_5_2.py
+python FileSecureSuite_3_5_5.py
 ```
 
 ## Structure
 
 | File | Role |
 |---|---|
-| `FileSecureSuite_3_5_2.py` | Interface, file handling, contacts, email reading |
+| `FileSecureSuite_3_5_5.py` | Interface, file handling, contacts, email reading |
 | `fss_core_2_3_0.py` | FSS3 engine. It receives bytes, passwords and keys and returns bytes. The last section contains the experimental authentication functions. |
 | `fss_core_1_1_1.py` | Legacy engine for FSS1 and FSS2, read only in this version |
+| `icons` | Icon of the program and of its file types in Windows |
 
 ## Rules for the code
 
@@ -65,10 +66,10 @@ PyInstaller builds a Windows executable only on Windows. Use a clean virtual env
 
 ```
 pip install -r requirements.txt pyinstaller
-pyinstaller --onefile --windowed --name FileSecureSuite_3_5_2 FileSecureSuite_3_5_2.py
+pyinstaller --onefile --windowed --icon icons\FileSecureSuite.ico --icon icons\fss3.ico --icon icons\fss3key.ico --icon icons\fss3pub.ico --add-data "icons;icons" --name FileSecureSuite_3_5_5 FileSecureSuite_3_5_5.py
 ```
 
-The result is `dist\FileSecureSuite_3_5_2.exe`. Both engines are included automatically when the three files are in the same folder. Check the About page of the executable before you distribute it.
+The result is `dist\FileSecureSuite_3_5_5.exe`. Both engines are included automatically when the three files are in the same folder. Keep the icons in this order, because Windows finds the icon of each file type by its number. Check the About page of the executable before you distribute it.
 
 Do not commit executables, archives or checksums. They belong to the Releases page.
 
